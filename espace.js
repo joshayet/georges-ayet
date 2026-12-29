@@ -1,5 +1,5 @@
 /* Scène 3D de l'accueil : espace, globe, outils en orbite. Tout est modélisé ici, sans fichier externe. */
-window.espace = ({ $, calme, actif }) => {
+window.espace = ({ $, calme, actif, plongee = () => 0 }) => {
   const T = THREE, stage = $("stage"), liens = [...$("planetes").children], PI = Math.PI;
   const rendu = new T.WebGLRenderer({ canvas: $("ciel"), antialias: true });
   rendu.outputEncoding = T.sRGBEncoding; rendu.toneMapping = T.ACESFilmicToneMapping; rendu.toneMappingExposure = 1.05;
@@ -236,29 +236,34 @@ window.espace = ({ $, calme, actif }) => {
 
   function image(ms) {
     requestAnimationFrame(image); const brut = ms - avant, dt = Math.min(brut / 1000, .05); avant = ms; if (pret && (!vu || document.hidden)) return;
-    const act = actif(), ouvert = act >= 0, v = calme || !pret ? 1 : 1 - Math.exp(-dt * 4.2); if (ouvert) dernier = act;
+    const act = actif(), pl = plongee(), ouvert = act >= 0, v = calme || !pret ? 1 : 1 - Math.exp(-dt * 4.2); if (ouvert) dernier = act;
     if (!calme) { temps += dt; sx += (mx - sx) * dt * 2; sy += (my - sy) * dt * 2; }
     if (!ouvert && !tire) { if (!calme && survol < 0) angle -= dt * .07; angle -= elan; elan *= .94; } if (!ouvert) vire *= .9;
     foc += ((ouvert ? 1 : 0) - foc) * v;
     O.forEach((g, i) => {
       const u = g.userData, r = rayons[i], th = ANG[i] + angle, moi = ouvert && i === act; g.position.set(Math.cos(th) * r, Math.sin(temps * .9 + i * 1.7) * .1, Math.sin(th) * r * etire);
-      u.k += ((survol === i && !ouvert ? 1.18 : 1) - u.k) * Math.min(1, dt * 9 + (calme ? 1 : 0)); u.s += ((!ouvert || moi ? 1 : 0) - u.s) * v; g.scale.setScalar(Math.max(.0001, u.s * u.k * ech)); g.visible = u.s > .01;
+      u.k += ((survol === i && !ouvert ? 1.18 : 1) - u.k) * Math.min(1, dt * 9 + (calme ? 1 : 0)); u.s += ((!ouvert || moi ? 1 : 0) - u.s) * v; g.scale.setScalar(Math.max(.0001, u.s * u.k * ech * Math.max(0, 1 - pl * 2.6))); g.visible = u.s > .01;
       g.rotation.set((1 - foc) * -.12 + Math.sin(temps * .4 + i * 2) * .05, -.2 + Math.sin(temps * .5 + i) * .26 + (moi ? vire : 0), Math.sin(temps * .33 + i * 3) * .05);
     });
     const l = 1 - foc; globe.visible = foc < .985; globe.scale.setScalar(Math.max(.0001, l * (portrait ? 1 : 1.12))); boule.rotation.set(-elev + .03, -PI / 2 - (1 + Math.sin(temps * .32) * 15) * PI / 180, 0); boule.updateMatrix(); air.t.value = temps; air.o.value = l * l;
     { const p = calme ? .5 : temps * .55 % 1; onde.scale.setScalar(.03 + p * .16); onde.material.opacity = (1 - p) * .9; repere.position.copy(ABJ).multiplyScalar(1.015).applyMatrix4(boule.matrix); repere.position.y += calme ? 0 : Math.abs(Math.sin(temps * 2.1)) * .035; }
-    trait.opacity = .26 * l; anneaux.forEach(x => x.visible = foc < .98); roches.visible = foc < .9; roches.rotation.y = angle * .7;
+    trait.opacity = .26 * l * Math.max(0, 1 - pl * 3); anneaux.forEach(x => x.visible = foc < .98); roches.visible = foc < .9; roches.rotation.y = angle * .7;
     drone.position.set(Math.cos(temps * .6) * 1.35, 1.02 + Math.sin(temps * 1.3) * .07, .35 + Math.sin(temps * .6) * .65); drone.rotation.set(.06, Math.sin(temps * .5) * .6, Math.sin(temps * .6) * .1); if (!calme) helices.forEach(h => h.rotation.y += dt * 34);
 
     a.set(sx * 1.6 * l, Math.sin(elev) * dist, Math.cos(elev) * dist); const o = O[dernier].position; b.set(o.x, .02, o.z); const d = portrait ? Math.max(6.6, 4.1 / cam.aspect + 3.6) : 6.1;
     if (ouvert) { a.set(b.x, b.y + d * .2, b.z + d * .98); q.copy(b); } else q.set(0, portrait ? 0 : -.1, 0);
     if (!pret) { pos.copy(a); vise.copy(q); } else { pos.lerp(a, v); vise.lerp(q, v); }
     lueur.color.copy(FROID).lerp(CHAUD, foc); lueur.position.set((b.x + 2.8) * foc, (b.y + 1) * foc, (b.z - 2) * foc); key.position.set(-6 + vise.x, 9, 11 + vise.z); key.target.position.set(vise.x, 0, vise.z); key.target.updateMatrixWorld();
-    cam.position.copy(pos); cam.lookAt(vise);
-    const ox = portrait ? 0 : -.07 - .16 * foc, oy = portrait ? -.1 + .3 * foc : .02 - .02 * foc; cam.setViewOffset(W, H, ox * W, oy * H, W, H); cam.updateMatrixWorld();
+    cam.position.copy(pos);
+    repere.scale.setScalar(1 - .8 * pl);
+    if (pl > 0) { // plongée vers la Côte d'Ivoire : la distance fond régulièrement jusqu'au sol
+      globe.updateMatrixWorld(true); const cible = ABJ.clone().applyMatrix4(boule.matrixWorld), n = cible.clone().normalize(), u = pos.clone().sub(cible), d0 = u.length();
+      u.divideScalar(d0).lerp(n, pl).normalize(); cam.position.copy(cible).addScaledVector(u, Math.pow(d0, 1 - pl) * Math.pow(.62, pl)); cam.lookAt(vise.clone().lerp(cible, Math.min(1, pl * 2.2)));
+    } else cam.lookAt(vise);
+    const ox = portrait ? 0 : -.07 - .16 * foc, oy = portrait ? -.1 + .3 * foc : .02 - .02 * foc; cam.setViewOffset(W, H, ox * (1 - pl) * W, oy * (1 - pl) * H, W, H); cam.updateMatrixWorld();
     ciel.position.copy(pos); ciel.rotation.set(sy * .05, temps * .004 + sx * .06, 0); couronne.quaternion.copy(cam.quaternion); repere.quaternion.copy(cam.quaternion);
     if (!ouvert) liens.forEach((n, i) => { const g = O[i], t = parseFloat(n.style.getPropertyValue("--t")); q.copy(g ? g.position : globe.position); if (!g) q.y -= .75; q.project(cam); n.style.transform = `translate(${(Math.min(W - larg[i], Math.max(larg[i], (q.x + 1) / 2 * W)) - t / 2).toFixed(1)}px,${((1 - q.y) / 2 * H - t * (g ? (W < 600 ? .3 : .36) : .5)).toFixed(1)}px)`; n.style.zIndex = Math.round((1 - q.z) * 1e4); });
-    if (pret && ms > 0 && brut < 250) { lent += brut; if (++nb === 40) { if (lent / nb > 24 && qualite > mini) { qualite = Math.max(mini, qualite - .25); cadrer(); } lent = nb = 0; } }
+    if (pret && ms > 0 && brut < 250 && !pl) { lent += brut; if (++nb === 40) { if (lent / nb > 24 && qualite > mini) { qualite = Math.max(mini, qualite - .25); cadrer(); } lent = nb = 0; } }
     rendu.render(scene, cam); if (!pret) document.body.classList.add("gl"); pret = true;
   }
   new ResizeObserver(cadrer).observe(stage); new IntersectionObserver(e => vu = e[0].isIntersecting).observe(stage);

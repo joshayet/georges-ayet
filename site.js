@@ -220,6 +220,89 @@ document.addEventListener("click", e => {
   document.addEventListener("pointerout", e => { const a = e.target.closest(".dossier"); if (a && !a.contains(e.relatedTarget)) { a.style.removeProperty("--rx"); a.style.removeProperty("--ry"); } });
 }
 
+/* ---------- Voyage : on plonge vers la Côte d'Ivoire, puis une voix de bord lit la présentation ---------- */
+let plonge = 0;
+{
+  const stage = $("stage"), profil = $("profil"), titre = profil.querySelector("h2"), blanc = document.createElement("div"); blanc.className = "arrivee"; document.body.append(blanc);
+  const bulle = document.createElement("div"); bulle.className = "bulle"; bulle.innerHTML = '<canvas aria-hidden="true"></canvas><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-lire" d="M8 5l11 7-11 7z"/><path class="i-stop" d="M7 7h10v10H7z"/></svg><span></span></button>';
+  titre.before(bulle); const toile = bulle.querySelector("canvas"), bouton = bulle.querySelector("button"), libelle = bouton.querySelector("span");
+
+  /* La voix : celle du navigateur du visiteur, posée sur une ambiance de cabine. */
+  const synth = window.speechSynthesis; let etat = "", tour = 0, garde = [], minuteur = 0, dejaLu = false, son = null, cabine = null, force = 0, cibleForce = 0, image = 0;
+  const met = (e, texte) => { etat = e; bulle.dataset.etat = e; const m = e === "parle" || e === "attente" ? "Arrêter" : dejaLu ? "Réécouter" : "Écouter"; libelle.textContent = texte || m; bouton.setAttribute("aria-label", texte || m + " la présentation"); };
+  const voixFr = () => { const v = synth.getVoices().filter(x => /^fr/i.test(x.lang)), note = x => (/premium|enhanced|natural|neural|améliorée/i.test(x.name) ? 4 : 0) + (/google|denise|aur[ée]lie|audrey|am[ée]lie|marie|julie|hortense/i.test(x.name) ? 2 : 0) + (/^fr.FR/i.test(x.lang) ? 1 : 0); return v.sort((a, b) => note(b) - note(a))[0]; };
+  const deverrouille = () => { // les navigateurs n'autorisent le son qu'après un geste
+    try { son = son || new (window.AudioContext || window.webkitAudioContext)(); son.resume(); } catch { }
+    if (synth && !etat.match(/parle|attente/)) { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; synth.speak(u); }
+  };
+  const ambiance = oui => {
+    if (!son || son.state !== "running") return; const t = son.currentTime;
+    if (!oui) { if (cabine) { const c = cabine; cabine = null; c.g.gain.setTargetAtTime(0, t, .25); setTimeout(() => c.s.forEach(x => x.stop()), 1500); } return; }
+    if (cabine) return;
+    [[880, 0], [1320, .13]].forEach(([f, d]) => { const o = son.createOscillator(), g = son.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.07, t + d + .015); g.gain.exponentialRampToValueAtTime(.0005, t + d + .3); o.connect(g).connect(son.destination); o.start(t + d); o.stop(t + d + .32); });
+    const g = son.createGain(), f = son.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 210; g.gain.value = 0; g.gain.setTargetAtTime(.05, t, .5); f.connect(g).connect(son.destination);
+    cabine = { g, s: [55, 82.6, 110.4].map(h => { const o = son.createOscillator(); o.type = "sawtooth"; o.frequency.value = h; o.connect(f); o.start(); return o; }) };
+  };
+  const arrete = (texte) => { tour++; clearTimeout(minuteur); if (synth && /parle|attente/.test(etat)) synth.cancel(); garde = []; ambiance(false); cibleForce = 0; met("pret", texte); };
+  const lit = () => {
+    if (!synth) return; const moi = ++tour, v = voixFr();
+    if (!v && synth.getVoices().length) return met("pret", "Voix indisponible");
+    synth.cancel(); met("attente"); ambiance(true);
+    const phrases = ["Destination atteinte : Abidjan, Côte d'Ivoire.", ...[titre, ...profil.querySelectorAll("h2 ~ p")].flatMap(e => e.textContent.trim().match(/[^.!?]+[.!?]*/g) || [])];
+    garde = phrases.map((p, i) => { const u = new SpeechSynthesisUtterance(p.trim()); u.lang = "fr-FR"; if (v) u.voice = v; u.pitch = .8; u.rate = .96;
+      u.onstart = () => { if (moi !== tour) return; clearTimeout(minuteur); dejaLu = true; if (etat !== "parle") met("parle"); cibleForce = .8; anime(); };
+      u.onboundary = () => { if (moi === tour) { force = 1; cibleForce = .6 + Math.random() * .4; } };
+      u.onend = () => { if (moi !== tour) return; cibleForce = .12; if (i === phrases.length - 1) arrete(); };
+      u.onerror = () => { if (moi === tour) arrete(); };
+      return u; });
+    setTimeout(() => { if (moi === tour) garde.forEach(u => synth.speak(u)); }, son && son.state === "running" ? 420 : 0);
+    minuteur = setTimeout(() => moi === tour && arrete(), 4500);
+  };
+  /* L'onde : des barres qui vibrent tant que la voix parle. */
+  const anime = () => { cancelAnimationFrame(image); image = requestAnimationFrame(trace); };
+  const trace = ms => {
+    const L = toile.clientWidth, H = toile.clientHeight, d = Math.min(devicePixelRatio || 1, 2), x = toile.getContext("2d"); if (!L) return;
+    if (toile.width !== Math.round(L * d)) { toile.width = Math.round(L * d); toile.height = Math.round(H * d); } x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, L, H);
+    force += (cibleForce - force) * .09; const n = Math.floor(L / 8), t = calme ? 0 : ms / 1000;
+    for (let i = 0; i < n; i++) { const p = i / (n - 1) * 2 - 1, env = Math.pow(Math.cos(p * Math.PI / 2), 1.2), v = Math.abs(Math.sin(i * .62 + t * 9) * .5 + Math.sin(i * 1.37 - t * 13) * .32 + Math.sin(i * .23 + t * 5.3) * .3), h = 4 + v * env * force * (H - 6);
+      x.fillStyle = Math.abs(p) < .42 ? "#ec6a1f" : "#7fb2ff"; x.globalAlpha = .45 + env * .55; x.beginPath(); const X = (L - n * 8) / 2 + i * 8 + 2, Y = (H - h) / 2; x.moveTo(X + 2, Y); x.arcTo(X + 4, Y, X + 4, Y + h, 2); x.arcTo(X + 4, Y + h, X, Y + h, 2); x.arcTo(X, Y + h, X, Y, 2); x.arcTo(X, Y, X + 4, Y, 2); x.fill(); }
+    if (etat === "parle" || force > .02) image = requestAnimationFrame(trace);
+  };
+  if (!synth) bulle.hidden = true; else { met("pret"); synth.getVoices(); new ResizeObserver(anime).observe(toile); }
+  const bascule = () => { bulle.classList.remove("appel"); if (/parle|attente/.test(etat)) return arrete(); try { son = son || new (window.AudioContext || window.webkitAudioContext)(); son.resume().then(() => /parle|attente/.test(etat) && ambiance(true)); } catch { } lit(); };
+  bouton.addEventListener("click", bascule);
+  profil.addEventListener("click", e => bulle.classList.contains("appel") && !e.target.closest("a,button") && bascule()); // le son attend un premier geste
+  new IntersectionObserver(e => { const la = e[e.length - 1].isIntersecting;
+    if (!la) { if (/parle|attente/.test(etat)) arrete(); return; }
+    if (dejaLu || etat !== "pret" || stage.getBoundingClientRect().bottom > innerHeight * .5) return;
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return bulle.classList.add("appel");
+    lit(); }, { threshold: .6 }).observe(bulle);
+  document.addEventListener("visibilitychange", () => document.hidden && /parle|attente/.test(etat) && arrete()); addEventListener("pagehide", () => synth && synth.cancel());
+  document.addEventListener("play", () => /parle|attente/.test(etat) && arrete(), true);
+
+  /* Le zoom : au clic sur le globe, ou en descendant depuis l'accueil. */
+  let enCours = false, molette = 0, fin = 0;
+  const possible = () => !calme && actif < 0 && document.body.classList.contains("gl") && !document.querySelector("dialog[open]");
+  const enBas = () => scrollY < stage.offsetHeight * .4 && scrollY + innerHeight >= stage.offsetHeight - 8;
+  const pars = () => {
+    if (enCours) return; enCours = true; document.body.classList.add("plonge"); const debut = performance.now(), duree = 2600;
+    const pas = ms => { const p = Math.min(1, Math.max(0, (ms - debut) / duree)); plonge = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; blanc.style.opacity = Math.max(0, (p - .8) / .2);
+      if (p < 1) return requestAnimationFrame(pas);
+      history.pushState(null, "", "#profil"); profil.scrollIntoView({ behavior: "instant" }); titre.tabIndex = -1; titre.focus({ preventScroll: true });
+      plonge = 0; enCours = false; fin = performance.now(); document.body.classList.remove("plonge"); blanc.style.transition = "opacity .7s"; blanc.style.opacity = 0; setTimeout(() => blanc.style.transition = "", 750); };
+    requestAnimationFrame(pas);
+  };
+  $("planetes").lastElementChild.addEventListener("click", e => { if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; deverrouille(); if (!possible()) return; e.preventDefault(); e.stopPropagation(); pars(); });
+  addEventListener("wheel", e => { const t = performance.now(), suite = t - molette < 160; molette = t;
+    if (enCours || suite && t - fin < 1500) return e.preventDefault();       // l'élan du geste ne dépasse pas la présentation
+    if (e.deltaY > 0 && !e.ctrlKey && Math.abs(e.deltaY) > Math.abs(e.deltaX) && possible() && enBas()) { e.preventDefault(); pars(); } }, { passive: false });
+  let doigt = null; addEventListener("touchstart", e => doigt = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null, { passive: true });
+  addEventListener("touchmove", e => { if (enCours) return e.cancelable && e.preventDefault(); if (!doigt || !e.cancelable || !possible() || !enBas()) return;
+    const dx = doigt[0] - e.touches[0].clientX, dy = doigt[1] - e.touches[0].clientY; if (dy > 0 && dy > Math.abs(dx)) { e.preventDefault(); if (dy > 22) pars(); } }, { passive: false });
+  addEventListener("touchend", () => enCours && deverrouille());
+  addEventListener("keydown", e => { if (!["ArrowDown", "PageDown", " "].includes(e.key)) return; if (enCours) return e.preventDefault(); if (e.target === document.body && possible() && enBas()) { e.preventDefault(); deverrouille(); pars(); } });
+}
+
 const lettres = document.fonts ? Promise.race([Promise.all([document.fonts.load('40px "Krona One"'), document.fonts.load("500 30px Poppins")]), new Promise(r => setTimeout(r, 2500))]) : Promise.resolve();
-lettres.catch(() => {}).then(() => { try { if (window.THREE) espace({ $, calme, actif: () => actif }); } catch (e) { console.error(e); document.body.classList.remove("gl"); } });
+lettres.catch(() => {}).then(() => { try { if (window.THREE) espace({ $, calme, actif: () => actif, plongee: () => plonge }); } catch (e) { console.error(e); document.body.classList.remove("gl"); } });
 }
