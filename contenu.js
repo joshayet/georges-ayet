@@ -11,7 +11,7 @@ window.PORTFOLIO = {
   contact: { email: "georgesayet7@gmail.com", whatsapp: "+225 01 01 60 54 77", linkedin: "https://www.linkedin.com/in/georges-ayet-22a2301a1",
     instagram: "https://www.instagram.com/steak_frites_re/", facebook: "https://www.facebook.com/share/1CcvMCGjwM/" },
   rubriques: [
-    { id: "photographie", nom: "Photographie", texte: "Des images au plus près des gens : une campagne de marque, des cérémonies officielles, une journée d'équipe, des fêtes privées, un match de quartier.",
+    { id: "photographie", nom: "Photographie", texte: "Des images au plus près des gens : une campagne de marque, des cérémonies officielles, un salon professionnel, une journée d'équipe, des fêtes privées, un match de quartier.",
       sous: [
         { nom: "Campagne de marque", ouvert: true, format: "photo", projets: [{ titre: "Quizz Party GASTRONOMIE", note: "Photos de campagne pour l'édition Gastronomie du quizz de La Quizzine : la brigade, le bar et le service, avant la soirée du 2 août 2025.", medias: ["medias/photos/cuisine-1.jpg", "medias/photos/cuisine-2.jpg", "medias/photos/cuisine-3.jpg", "medias/photos/cuisine-4.jpg", "medias/photos/cuisine-5.jpg"] },
           { titre: "Des photos aux publications", note: "Les teasers, puis l'affiche de la soirée.", format: "libre", base: 268, medias: ["medias/social/cv/quizz-4.jpg", "medias/social/cv/quizz-1.jpg", "medias/social/cv/quizz-2.jpg", "medias/social/cv/quizz-3.jpg", "medias/social/quizz-party.jpg"], ratios: [.8, .8, .8, .8, .8] }] },
@@ -22,6 +22,9 @@ window.PORTFOLIO = {
           { titre: "Autour de la cérémonie", note: "Les invités, avant et pendant les discours.", base: 181, medias: ["medias/photos/institutionnel-8.jpg", "medias/photos/institutionnel-9.jpg", "medias/photos/institutionnel-6.jpg", "medias/photos/institutionnel-7.jpg"], ratios: [1.5, 1.5, 1.5, 1.5] },
           { titre: "JNPDP", note: "Portraits pris dans l'assistance.", base: 246, medias: ["medias/photos/institutionnel-13.jpg", "medias/photos/institutionnel-14.jpg", "medias/photos/institutionnel-15.jpg"], ratios: [1.5, 1.5, 1.5] },
           { titre: "Sur scène", note: "Les intervenants d'une conférence, édition 2026.", base: 246, medias: ["medias/photos/institutionnel-4.jpg", "medias/photos/institutionnel-5.jpg"], ratios: [1.5, 1.5] }] },
+        { nom: "Salon et expo", ouvert: true, format: "libre", projets: [
+          { titre: "SIREXE 2026", note: "Salon africain des mines, du pétrole, du gaz et de l'énergie, avec PMB Spare Parts.", base: 330, medias: ["medias/photos/salon-1.jpg", "medias/photos/salon-2.jpg", "medias/photos/salon-3.jpg"], ratios: [0.8, 1.25, 1.25] },
+          { titre: "Les rencontres", note: "Les échanges avec les visiteurs.", base: 440, medias: ["medias/photos/salon-4.jpg", "medias/photos/salon-5.jpg"], ratios: [1.25, 1.25] }] },
         { nom: "Team building", ouvert: true, format: "libre", projets: [
           { titre: "La journée Tracto-Lena", note: "L'équipe réunie au bord de l'eau, la coupe et la partie de pêche.", base: 246, medias: ["medias/photos/team-building-4.jpg", "medias/photos/team-building-1.jpg", "medias/photos/team-building-2.jpg"], ratios: [1.5, 1.5, 1.5] },
           { titre: "Pétanque et atelier peinture", note: "Les activités de la journée, prises sur le vif.", base: 246, medias: ["medias/photos/team-building-3.jpg", "medias/photos/team-building-5.jpg", "medias/photos/team-building-6.jpg"], ratios: [1.5, 1.5, 1.5] }] },
