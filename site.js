@@ -228,7 +228,7 @@ let plonge = 0;
   titre.before(bulle); const toile = bulle.querySelector("canvas"), bouton = bulle.querySelector("button"), libelle = bouton.querySelector("span");
 
   /* La voix : un enregistrement déjà filtré (radio de bord, écho de coque, souffle de cabine). */
-  const NIVEAUX = "000000000000000000000002862038984327871388740000004956843478610000018833773687653100000000000000018861000247532765974478588640000000000035860672788997874871165017748878077302611766876878757720488788830688989806801472175338788876200006985788976743378687986187772128997857946950589878885889852877766430000000000000000484753385178786120876786357439799991684327857747604776542000000001788884458001586100000000127731586897448617623587585573397885584585168238501278610001786485784694117985297567497876642"; // volume réel de la voix, 20 fois par seconde
+  const NIVEAUX = "000000000000000000000002862038984327871388740000004956843478610000018833773687653100000000000000018861000247532765974478588640000000000035860672788997874871165017748878077302611766876878757720488788830688989806801472175338788876200006985788976743378687986187772128997857946950589878885889852877766430000000000000000484753385178786120876786357439799991684327857747604776542000000001788884458001586100000000127731586897448617623587585573397885584585168238501278610001786485784684117985297567497876642"; // volume réel de la voix, 20 fois par seconde
   const voix = new Audio("medias/audio/voix-station.mp4"); voix.preload = "none";
   let etat = "", dejaLu = false, amorce = false, force = 0, image = 0;
   const met = e => { etat = e; bulle.dataset.etat = e; const m = e === "parle" ? "Arrêter" : "Écouter"; libelle.textContent = m; bouton.setAttribute("aria-label", m + " la présentation"); bouton.hidden = e === "pret" && dejaLu; }; // pas de réécoute
@@ -257,11 +257,10 @@ let plonge = 0;
   const bascule = () => { bulle.classList.remove("appel"); if (etat === "parle") arrete(); else lit(); };
   bouton.addEventListener("click", bascule);
   profil.addEventListener("click", e => bulle.classList.contains("appel") && !e.target.closest("a,button") && bascule()); // le son attend un premier geste
-  new IntersectionObserver(e => { const la = e[e.length - 1].isIntersecting;
-    if (!la) { if (etat === "parle") arrete(); return; }
-    if (dejaLu || etat !== "pret" || stage.getBoundingClientRect().bottom > innerHeight * .5) return;
+  new IntersectionObserver(e => { if (!e[e.length - 1].isIntersecting || dejaLu || etat !== "pret" || stage.getBoundingClientRect().bottom > innerHeight * .5) return;
     if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return bulle.classList.add("appel");
     lit(); }, { threshold: .6 }).observe(bulle);
+  new IntersectionObserver(e => { if (!e[e.length - 1].isIntersecting && etat === "parle") arrete(); }).observe(profil); // on lit jusqu'au bout tant que la présentation est à l'écran
   document.addEventListener("visibilitychange", () => document.hidden && etat === "parle" && arrete()); addEventListener("pagehide", () => voix.pause());
   document.addEventListener("play", e => e.target !== voix && etat === "parle" && arrete(), true);
 
