@@ -85,12 +85,19 @@ window.PORTFOLIO = {
           { titre: "Médailles CHAC 2025", note: "Or, argent et bronze.", couleur: "#946312", feuille: "#f3f3f2", logo: "medias/branding/logos/chac.jpg", images: ["medias/branding/chac-medaille.jpg", "medias/branding/chac-medailles.jpg"], legendes: ["Médaille d'or", "Les trois médailles"] },
           { titre: "CIE, Motivation & Engagement au travail", note: "Carnet, t-shirts, casquettes et stylos.", couleur: "#13703c", feuille: "#c9cac9", plein: true, logo: "medias/branding/logos/cie.jpg", images: ["medias/branding/cie-carnet.jpg", "medias/branding/cie-tshirts.jpg", "medias/branding/cie-casquettes.jpg", "medias/branding/cie-stylos.jpg"], legendes: ["Carnet", "T-shirts", "Casquettes", "Stylos"] }] }
       ] },
-    { id: "videos", nom: "Vidéos", texte: "Des formats courts, des animations et des résumés d'événements, à regarder directement ici.",
+    { id: "videos", nom: "Vidéos", texte: "Des formats courts, des animations et des résumés d'événements, à regarder ici ou sur Google Drive.",
       sous: [
         { nom: "Reels & Formats courts", ouvert: true, format: "reel", projets: [
           { titre: "Brunch du Cochon", note: "L'ambiance et les grillades.", medias: ["medias/videos/brunch-du-cochon.mp4"] },
           { titre: "La Sun'G", note: "En cuisine et en musique.", medias: ["medias/videos/sung.mp4"] },
-          { titre: "La Quizzine", note: "Une journée d'échanges, jusqu'à la soirée.", medias: ["medias/videos/la-quizzine.mp4"] }] },
+          { titre: "La Sun'G, la journée", note: "Des jeux, un repas partagé et de la danse jusqu'au soir.", medias: ["medias/videos/sung-journee.jpg"], drive: "https://drive.google.com/file/d/1ESle6lnzTAkxXwixMcdXH6rG2Vi483Ng/view" },
+          { titre: "Brunch du Cochon, en plein air", note: "Le buffet, les grillades et l'ambiance.", medias: ["medias/videos/brunch-plein-air.jpg"], drive: "https://drive.google.com/file/d/1MzVvLgBNOphYYyk9b4wTDyEfRoSCB-Q_/view", format: "video" }] },
+        { nom: "La Quizzine", ouvert: true, format: "reel", projets: [
+          { titre: "La Quizzine", note: "Une journée d'échanges, jusqu'à la soirée.", medias: ["medias/videos/la-quizzine.mp4"] },
+          { titre: "Yes We Can, Sport Edition", note: "Annonce du quizz du 20 janvier 2024.", medias: ["medias/videos/quizzine-sport.jpg"], drive: "https://drive.google.com/file/d/14k8-k4XtE6Ob4eothb_HJEnkJQjHNWwU/view" },
+          { titre: "La Quizzine x Africafé", note: "Dans la cuisine d'Africafé.", medias: ["medias/videos/quizzine-africafe.jpg"], drive: "https://drive.google.com/file/d/1CVGZuChwI7RlF_NahP9f0i8qkcEnPj3p/view" },
+          { titre: "La Côte d'Ivoire, notre beau pays", note: "Le récap de la journée de quizz.", medias: ["medias/videos/quizzine-recap.jpg"], drive: "https://drive.google.com/file/d/1emg02Oc4uIjKLJhtHz7ehCtf7fkZpIQW/view" },
+          { titre: "Le quizz au jardin", note: "Les équipes, les jeux et la soirée.", medias: ["medias/videos/quizzine-jardin.jpg"], drive: "https://drive.google.com/file/d/171aeedvq7d0d2HDV_L6i_L1y8zApczcn/view" }] },
         { nom: "Spots & Publicités", ouvert: true, format: "reel", projets: [
           { titre: "Chapchap Express", note: "Promotion du restaurant.", medias: ["medias/videos/chapchap.mp4"] },
           { titre: "Garennes", note: "Promotion du restaurant : le cadre, le barbecue et les fruits de mer.", medias: ["medias/videos/restaurant.mp4"] },
@@ -98,7 +105,14 @@ window.PORTFOLIO = {
           { titre: "L'Otre Rive", note: "Promotion du restaurant, à Cocody Riviera Palmeraie.", medias: ["medias/videos/lotre-rive.mp4"] },
           { titre: "Chocolate Bar", note: "Promotion du restaurant, à Marcory.", medias: ["medias/videos/chocolate-bar.mp4"] },
           { titre: "Pikado", note: "Promotion du restaurant : pâtisseries, glaces et brunch.", medias: ["medias/videos/pikado.mp4"] },
-          { titre: "Baoli", note: "Promotion du restaurant : gaufres, crêpes et boissons.", medias: ["medias/videos/baoli.mp4"] }] },
+          { titre: "Baoli", note: "Promotion du restaurant : gaufres, crêpes et boissons.", medias: ["medias/videos/baoli.mp4"] },
+          { titre: "Maison Nafaya", note: "Promotion du salon, à Angré 8e Tranche.", medias: ["medias/videos/maison-nafaya.jpg"], drive: "https://drive.google.com/file/d/1ABvWdzEuiT52NIOHga9FKcRgxm7fnl6M/view" },
+          { titre: "FIF, le pagne des champions", note: "Les tenues du pagne des champions d'Afrique.", medias: ["medias/videos/fif-pagne.mp4"] },
+          { titre: "FIF, caméra cachée", note: "Le pagne filmé comme par une caméra de surveillance.", medias: ["medias/videos/fif-camera.mp4"] },
+          { titre: "FIF", note: "Promotion de la sortie du pagne des champions d'Afrique.", medias: ["medias/videos/fif.mp4"], format: "video" }] },
+        { nom: "Hôtels", ouvert: true, format: "reel", projets: [
+          { titre: "Noom Hôtel", note: "Dans les coulisses du shooting, avec TM Production.", medias: ["medias/videos/noom.jpg"], drive: "https://drive.google.com/file/d/1742mskp8yP-PsZKV28TN-kB4vWaEw03B/view" },
+          { titre: "Hôtel Président", note: "Suivi du chantier de rénovation, avec TM Production.", medias: ["medias/videos/hotel-president.jpg"], drive: "https://drive.google.com/file/d/15PPc0XRyPvIzFlTiPIOcvm4tTBkpeEbh/view" }] },
         { nom: "Motion Design", ouvert: true, format: "video", projets: [
           { titre: "Kori Money Transfer", note: "L'envoi d'argent expliqué en animation.", medias: ["medias/videos/kori-1.mp4"], ratio: "5/4" },
           { titre: "Kori Money Transfer, vers le Canada", note: "Textes et pictogrammes animés.", medias: ["medias/videos/kori-2.mp4"], ratio: "5/4" }] },
@@ -108,7 +122,15 @@ window.PORTFOLIO = {
           { titre: "Holie Service", note: "Réception en plein air.", medias: ["medias/videos/holie-service.mp4"] },
           { titre: "Village Akwaba de l'Union européenne", note: "Pendant la CAN.", medias: ["medias/videos/village-can-ue.mp4"] },
           { titre: "A'Solidarity Day", note: "Carena x AGL", medias: ["medias/videos/solidarity-day.mp4"], format: "video" },
-          { titre: "FIF", note: "Promotion de la sortie du pagne des champions d'Afrique.", medias: ["medias/videos/fif.mp4"], format: "video" }] },
+          { titre: "S/O Dieu Tour 2024", note: "Concert au Yelam's.", medias: ["medias/videos/so-dieu-tour.jpg"], drive: "https://drive.google.com/file/d/1L4-ffn_X1QgZdHufZHc6E21qoICF5K-b/view" },
+          { titre: "Soirée Nirvana", note: "Le passage à la nouvelle année, avec TM Production.", medias: ["medias/videos/nirvana.jpg"], drive: "https://drive.google.com/file/d/12V7PkUuAc6uoHTVQ337LRDNRM7mm_cM0/view" },
+          { titre: "Holie Service, sous les palmiers", note: "Décor et table dressée en plein air.", medias: ["medias/videos/holie-palmiers.jpg"], drive: "https://drive.google.com/file/d/1TYm7lyRrT61fRGfq5LwdNsadCZ-nKiC4/view" },
+          { titre: "AGL au SIREXE", note: "AGL et ses filiales en Côte d'Ivoire, du 30 novembre au 2 décembre.", medias: ["medias/videos/agl-sirexe.jpg"], drive: "https://drive.google.com/file/d/1SGid1n8TL26QGGi4njO5ZX1esrJab3B-/view" }] },
+        { nom: "Mariages", ouvert: true, format: "reel", projets: [
+          { titre: "Un mariage en blanc", note: "Les mariés, les tenues et les proches.", medias: ["medias/videos/mariage.mp4"] }] },
+        { nom: "Sport", ouvert: true, format: "reel", projets: [
+          { titre: "Finale du N'zassa Maracana 2025", note: "À Treichville : le match, le public et la remise de la coupe.", medias: ["medias/videos/maracana.mp4"] },
+          { titre: "Finale du tournoi Tessandier", note: "Carena x AGL", medias: ["medias/videos/tessandier.jpg"], drive: "https://drive.google.com/file/d/1v0dsZ2tbJ0CeoGIS8kDMFU5gSBuZx9ZO/view", format: "video" }] },
         { nom: "Interviews & Corporate", ouvert: true, format: "video", projets: [
           { titre: "NSIA Capital", note: "Team building à Jacqueville, mars 2026.", medias: ["medias/videos/nsia.jpg"], drive: "https://drive.google.com/file/d/1GDNQkEmcMXz38YTTHjIy_lIDu-KcENvV/view" },
           { titre: "Transcao Négoce", note: "Cérémonie de reconnaissance et d'hommage aux coopératives partenaires.", medias: ["medias/videos/transcao.jpg"], drive: "https://drive.google.com/file/d/15Lfngf1eBo_ckHgFy43feDispEsxVd6-/view" },
