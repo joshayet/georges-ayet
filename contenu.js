@@ -91,6 +91,9 @@ window.PORTFOLIO = {
           { titre: "Brunch du Cochon", note: "L'ambiance et les grillades.", medias: ["medias/videos/brunch-du-cochon.mp4"] },
           { titre: "La Sun'G", note: "En cuisine et en musique.", medias: ["medias/videos/sung.mp4"] },
           { titre: "La Sun'G, la journée", note: "Des jeux, un repas partagé et de la danse jusqu'au soir.", medias: ["medias/videos/sung-journee.jpg"], drive: "https://drive.google.com/file/d/1ESle6lnzTAkxXwixMcdXH6rG2Vi483Ng/view" },
+          { titre: "Tonton Aruna", note: "Les grillades de rue, du feu au sandwich.", medias: ["medias/videos/tonton-aruna.jpg"], drive: "https://drive.google.com/file/d/14d14baPulUf3d2PX43JPX9tYIN5TJA5r/view" },
+          { titre: "Le Procureur", note: "Chez Éric, à Bingerville.", medias: ["medias/videos/le-procureur.jpg"], drive: "https://drive.google.com/file/d/1ntqO5ur-po1Ak0bE0-KhUTMNlPNd6V8X/view" },
+          { titre: "Cartel d'Accra", note: "Carnet de voyage à Accra, au Ghana.", medias: ["medias/videos/cartel-accra.jpg"], drive: "https://drive.google.com/file/d/1lfEogWDoe5Fn7sjnHOwhNmn4E-5wYRD2/view" },
           { titre: "Brunch du Cochon, en plein air", note: "Le buffet, les grillades et l'ambiance.", medias: ["medias/videos/brunch-plein-air.jpg"], drive: "https://drive.google.com/file/d/1MzVvLgBNOphYYyk9b4wTDyEfRoSCB-Q_/view", format: "video" }] },
         { nom: "La Quizzine", ouvert: true, format: "reel", projets: [
           { titre: "La Quizzine", note: "Une journée d'échanges, jusqu'à la soirée.", medias: ["medias/videos/la-quizzine.mp4"] },
@@ -107,6 +110,7 @@ window.PORTFOLIO = {
           { titre: "Pikado", note: "Promotion du restaurant : pâtisseries, glaces et brunch.", medias: ["medias/videos/pikado.mp4"] },
           { titre: "Baoli", note: "Promotion du restaurant : gaufres, crêpes et boissons.", medias: ["medias/videos/baoli.mp4"] },
           { titre: "Maison Nafaya", note: "Promotion du salon, à Angré 8e Tranche.", medias: ["medias/videos/maison-nafaya.jpg"], drive: "https://drive.google.com/file/d/1ABvWdzEuiT52NIOHga9FKcRgxm7fnl6M/view" },
+          { titre: "Lipton", note: "Création personnelle : une publicité imaginée autour du thé.", medias: ["medias/videos/lipton.jpg"], drive: "https://drive.google.com/file/d/1CmxFqqSxYNPTpagZD4cKugs5ZRqHh_mG/view" },
           { titre: "FIF, le pagne des champions", note: "Les tenues du pagne des champions d'Afrique.", medias: ["medias/videos/fif-pagne.mp4"] },
           { titre: "FIF, caméra cachée", note: "Le pagne filmé comme par une caméra de surveillance.", medias: ["medias/videos/fif-camera.mp4"] },
           { titre: "FIF", note: "Promotion de la sortie du pagne des champions d'Afrique.", medias: ["medias/videos/fif.mp4"], format: "video" }] },
@@ -124,12 +128,15 @@ window.PORTFOLIO = {
           { titre: "A'Solidarity Day", note: "Carena x AGL", medias: ["medias/videos/solidarity-day.mp4"], format: "video" },
           { titre: "S/O Dieu Tour 2024", note: "Concert au Yelam's.", medias: ["medias/videos/so-dieu-tour.jpg"], drive: "https://drive.google.com/file/d/1L4-ffn_X1QgZdHufZHc6E21qoICF5K-b/view" },
           { titre: "Soirée Nirvana", note: "Le passage à la nouvelle année, avec TM Production.", medias: ["medias/videos/nirvana.jpg"], drive: "https://drive.google.com/file/d/12V7PkUuAc6uoHTVQ337LRDNRM7mm_cM0/view" },
+          { titre: "LACOV", note: "Soirée dansante.", medias: ["medias/videos/lacov.jpg"], drive: "https://drive.google.com/file/d/1Q9FRRFX-uAXxyYK6YVrJ6hf8zrQrzwm5/view" },
+          { titre: "Dr.ink x SOHO", note: "Salon international du tatouage d'Abidjan.", medias: ["medias/videos/drink-soho.jpg"], drive: "https://drive.google.com/file/d/1n2LTyC6pPuJN23vNUy9ds4WRZG5z5ndY/view" },
           { titre: "Holie Service, sous les palmiers", note: "Décor et table dressée en plein air.", medias: ["medias/videos/holie-palmiers.jpg"], drive: "https://drive.google.com/file/d/1TYm7lyRrT61fRGfq5LwdNsadCZ-nKiC4/view" },
           { titre: "AGL au SIREXE", note: "AGL et ses filiales en Côte d'Ivoire, du 30 novembre au 2 décembre.", medias: ["medias/videos/agl-sirexe.jpg"], drive: "https://drive.google.com/file/d/1SGid1n8TL26QGGi4njO5ZX1esrJab3B-/view" }] },
         { nom: "Mariages", ouvert: true, format: "reel", projets: [
           { titre: "Un mariage en blanc", note: "Les mariés, les tenues et les proches.", medias: ["medias/videos/mariage.mp4"] }] },
         { nom: "Sport", ouvert: true, format: "reel", projets: [
           { titre: "Finale du N'zassa Maracana 2025", note: "À Treichville : le match, le public et la remise de la coupe.", medias: ["medias/videos/maracana.mp4"] },
+          { titre: "La Côte d'Ivoire en feu", note: "Contenu sur la CAN, avec les supporters des Éléphants.", medias: ["medias/videos/can-supporters.jpg"], drive: "https://drive.google.com/file/d/12pOtTleh_4KCcecFT8KfbkritZFW8QSP/view" },
           { titre: "Finale du tournoi Tessandier", note: "Carena x AGL", medias: ["medias/videos/tessandier.jpg"], drive: "https://drive.google.com/file/d/1v0dsZ2tbJ0CeoGIS8kDMFU5gSBuZx9ZO/view", format: "video" }] },
         { nom: "Interviews & Corporate", ouvert: true, format: "video", projets: [
           { titre: "NSIA Capital", note: "Team building à Jacqueville, mars 2026.", medias: ["medias/videos/nsia.jpg"], drive: "https://drive.google.com/file/d/1GDNQkEmcMXz38YTTHjIy_lIDu-KcENvV/view" },
