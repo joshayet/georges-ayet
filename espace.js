@@ -1,4 +1,4 @@
-/* Scène 3D de l'accueil : espace, soleil, outils en orbite. Tout est modélisé ici, sans fichier externe. */
+/* Scène 3D de l'accueil : espace, globe, outils en orbite. Tout est modélisé ici, sans fichier externe. */
 window.espace = ({ $, calme, actif }) => {
   const T = THREE, stage = $("stage"), liens = [...$("planetes").children], PI = Math.PI;
   const rendu = new T.WebGLRenderer({ canvas: $("ciel"), antialias: true });
@@ -33,18 +33,48 @@ window.espace = ({ $, calme, actif }) => {
       fragmentShader: "varying vec3 k;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(k*(smoothstep(1.,0.,r)*.8+smoothstep(.45,0.,r)*.8),1.);}" });
     const s = new T.Points(g, etoiles); s.frustumCulled = false; ciel.add(s); }
 
-  /* ---------- Soleil ---------- */
-  const chaud = { t: { value: 0 }, o: { value: 1 } };
-  const soleil = new T.Group(), boule = new T.Mesh(new T.SphereGeometry(1.25, 96, 64), new T.ShaderMaterial({ uniforms: chaud, vertexShader: "varying vec3 q,m,e;void main(){q=position;vec4 w=modelViewMatrix*vec4(position,1.);m=normalize(normalMatrix*normal);e=normalize(-w.xyz);gl_Position=projectionMatrix*w;}",
-    fragmentShader: `varying vec3 q,m,e;uniform float t;${BRUIT}
-    void main(){vec3 p=q*2.6;float a=n(p+vec3(0.,t*.05,t*.03))*.6+n(p*2.1)*.4,b=fbm(p*2.6+a*3.2-vec3(t*.06)),g=n(q*17.+b*2.+t*.1)*.6+n(q*37.)*.4;float f=clamp(a*.55+b*.75+(g-.5)*.4,0.,1.2);
-      vec3 c=mix(vec3(.62,.1,.0),vec3(1.,.42,.05),smoothstep(.3,.6,f));c=mix(c,vec3(1.,.8,.34),smoothstep(.55,.8,f));c=mix(c,vec3(1.,.97,.8),smoothstep(.76,.98,f));
-      float l=max(dot(m,e),0.);c*=.5+.72*pow(l,.55);c+=vec3(1.,.45,.1)*pow(1.-l,2.4)*.75;gl_FragColor=vec4(c,1.);}` }));
-  const couronne = new T.Mesh(new T.PlaneGeometry(11, 11), new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: chaud, vertexShader: "varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-    fragmentShader: `varying vec2 u;uniform float t,o;${BRUIT}
-    void main(){float r=length(u)*5.5;vec2 a=u/max(length(u),.001);float k=fbm(vec3(a*2.6,r*.35-t*.09)),f=fbm(vec3(a*8.,r*.5-t*.12));float d=max(r-1.2,0.);
-      float g=exp(-d*2.3)*(.45+k*.9)+exp(-d*.85)*.27*(.5+f)+exp(-d*7.)*.6;g*=smoothstep(5.5,3.2,r);gl_FragColor=vec4(mix(vec3(1.,.36,.08),vec3(1.,.78,.45),exp(-d*2.2))*g*o,1.);}` }));
-  soleil.add(boule, couronne); scene.add(soleil);
+  /* ---------- Globe ---------- */
+  // Contours dessinés à la main, en longitude,latitude.
+  const TERRES = [
+    "-5.9,35.8 -2,35.1 0,35.8 3,36.9 7,37 10,37.3 11,36.8 10.5,35.5 10.2,34.3 11.2,33.2 13.2,32.9 15.3,32.3 16,31.3 18.5,30.5 20,31 20.1,32.3 21.7,32.9 23.1,32.4 25,31.6 28,31.1 30,31.3 31.2,31.6 32.3,31.2 34.3,31.3 34.9,29.5 34.2,27.8 32.6,29.9 33.6,27.9 34.3,26 35.5,24 36.9,22 37.3,20.5 37.4,18.8 38.6,18 39.5,15.6 41.2,14.6 43.1,12.6 43.3,11.5 44.8,10.4 47,11.1 51.1,11.9 51,10.4 49.8,8 48,4.5 46,2.4 43.5,.6 41.6,-1.7 40.2,-2.7 39.2,-4.7 38.8,-6.3 39.4,-7.5 39.5,-9 40.5,-10.7 40.6,-14.5 39.8,-16.4 37,-17.9 34.9,-19.8 35.4,-21.5 35.5,-23.8 32.9,-25.5 32.7,-27.5 31.3,-29.5 29,-32.4 26.5,-33.8 23.5,-34 20,-34.8 18.4,-34.2 18.2,-32 16.8,-29 15.2,-26.8 14.5,-23 13,-20 11.8,-17.8 11.8,-16 12.6,-13.3 13.7,-11 13.3,-9 12.3,-6 11.8,-4.7 9.5,-2.5 8.8,-.8 9.5,1 9.7,3.5 8.9,4.5 7,4.4 6,4.3 5,5.8 4.4,6.35 2.7,6.35 1.2,6.1 1,5.8 -2,4.8 -3.2,5.1 -5,5.1 -7.5,4.35 -9.2,5.5 -11.4,6.9 -12.9,7.9 -13.3,9 -14.8,10.9 -16.7,12.4 -16.8,13.4 -17.5,14.7 -16.5,16 -16.2,19 -17,20.9 -16.2,22.5 -14.8,24.8 -14.4,26.2 -13,27.8 -11.2,28.6 -9.8,29.8 -9.8,31.5 -8.5,33.3 -6.8,34.1",
+    "-9,37 -9.5,38.7 -8.8,41 -9.2,43.2 -5,43.6 -1.8,43.4 -1.2,45 -2.5,47.3 -4.7,48.3 -1.6,48.7 -1.9,49.7 .2,49.6 1.7,50.9 4,51.8 5,53.2 8.3,53.7 8.2,57 10.5,57.7 10.5,56 10,54.6 12.5,54.3 14.3,53.9 18.5,54.7 21,55.2 21,57 24,57.2 23.5,59.2 28,59.5 30,60 25,60.2 22.8,59.9 21.3,61 21.5,63 25.3,65 24,65.8 22,65.6 21,64 17.5,62 17.2,60.7 18.8,59.8 16.7,58.5 16.3,56.7 14.3,55.5 12.9,55.5 11.3,58.8 10.5,59.3 8,58.1 5.6,58.8 5,61 7,63 10.5,64.5 13,66.5 16,68.6 20,70 25.5,71 31,70.3 33,69.4 41,67.5 40,66.3 34,66.7 35,64.3 38,64 40,65 44,66 44,68.3 48,67.6 54,68.5 60,68.7 65,69.3 67,68.8 67,71 69.5,73 73,71.5 73,68 75,69 75,72.5 80,73.5 87,75 98,76.2 104,77.7 113,75.8 110,74 114,73.6 127,73.4 131,71 139,71.5 140,72.6 150,71.6 160,69.7 170,69 170,70 180,69 180,65 177.5,64.7 179,62.5 172,60.9 170,60 163.5,59.8 162,58 163,56 160,53 156.7,51 155.6,54 156,57 161,60 163.5,61.6 160,61.8 156,61 154,59.5 149,59.5 143,59.3 135,54.7 141,53 140.3,48.5 135,43.5 131,42.8 129.7,41 127.5,39.5 129.3,37 129,35.2 126.5,34.5 126.7,37.2 125,38 124.7,39.6 121.5,39 122,40.7 118.5,39 119,37.3 122.4,37.2 119.3,35 121.8,31.5 121.8,29 119.5,25.8 117,23.6 113.8,22.2 110.5,21.2 108.3,21.7 106,19.5 107.5,16.5 109.3,13 109,11.4 106.7,10.2 104.8,8.7 105,10.3 102.8,11.6 100.9,13.3 100,13.4 99.3,10.5 100.3,8.3 102.2,6.3 103.4,4 104,1.4 101.3,2.9 100.3,5.8 98.4,8 98.7,11 97.6,16.3 95.3,15.8 94.3,17.5 92,21 91,22.7 88.5,21.7 86.8,21 85,19.5 82.3,16.6 80.2,15.5 80,12.5 79.8,10.3 78,8.2 76.4,9.5 74.7,13.5 73,18 72.7,21 70.5,20.8 69,22.3 67,24.7 61.5,25.1 57.3,25.7 56.7,27 54.5,26.6 51.5,27.8 50,30.1 48,30 48.5,28 50.1,26.6 51.5,24.3 54,24.2 56.3,26.2 56.6,24.3 59.8,22.5 57.8,19 55.2,17.4 52.2,15.6 48.5,14 45,12.8 43.4,12.7 42.7,16.4 39.2,21 37.2,24.8 35,28 34.9,29.5 34.3,31.3 35,32.8 35.9,35 36,36.7 33,36.1 30.5,36.6 27.3,37 26.3,39.3 29,41.1 31.5,41.3 35,42 38,41 41.5,41.5 39,44 37.5,45 39,47.2 35,46.3 36.5,45.3 33.6,44.5 32.6,45.4 33.5,46 31,46.6 29.6,45 28,43 28.2,41.6 26,40.8 23.8,40 22.8,40.4 24,38 23,36.5 21.7,37 21,38.8 19.4,41 19.4,42 16,43.5 13.7,45 12.4,45.3 12.4,44.2 14,42.5 16,41.8 18.4,40.2 17,40.5 17,39 15.7,38 15.7,40 12.5,41.5 10.3,43.5 8.8,44.4 6.5,43.1 3.2,43.2 3,41.8 .2,40 -.2,38.5 -2,36.8 -5.5,36.1 -6.5,37",
+    "-168,65.6 -162,66.5 -166,68.4 -156,71.3 -141,69.7 -128,70 -115,68.5 -108,68 -95,68 -94,72 -86,69.5 -82,69 -86,66.3 -94,62 -94.5,59 -92.5,57 -85,55.3 -82.3,53 -80,51.3 -79,54.5 -77,57.5 -78,62.4 -73,62.3 -69.5,59 -65,60 -61.5,56 -56,52.5 -60,50.2 -66,50.2 -65,48 -61,46 -66,44 -70,43.6 -70,41.7 -74,40.5 -76,37 -75.7,35.3 -81,31.7 -80.2,26.5 -81.2,25.2 -82.8,28 -84,30 -89.5,30.2 -90,29.1 -94,29.6 -97.3,27.5 -97.7,22.5 -95.8,18.7 -91.5,18.5 -90.3,21 -87,21.5 -88.2,17 -88.5,15.8 -83.3,15 -83.6,11 -81.5,9 -77.4,8.5 -78,7.5 -80.3,7.4 -83,8.3 -85.7,10.4 -87.6,13 -92.2,14.5 -95,16.2 -99.5,16.6 -105.5,20.3 -105.6,22.6 -109.4,25.7 -113,31 -114.7,31.7 -112,28 -109.5,23.2 -112.2,25 -115,28.5 -117.2,32.6 -120.6,34.6 -122.5,37.5 -124.3,40.3 -124,46.3 -123,49 -128,51.5 -131,55 -135,58.5 -140,59.7 -147,60.9 -152,59.5 -158,56.4 -164,54.7 -158,58.6 -162,59.5 -165.5,62 -161,64.5",
+    "-77.4,8.5 -75.5,10.7 -72,12.2 -71.3,10.9 -68,10.7 -62,10.7 -60,8.5 -57,6 -52,4.7 -50,1.2 -48.5,-1 -44.3,-2.6 -39.5,-3 -35.3,-5.3 -34.9,-8 -37.2,-11.2 -39,-13.5 -39.2,-17.6 -41,-22 -44.7,-23.2 -48.6,-26 -48.8,-28.7 -52,-33 -54.9,-35 -58.4,-34 -56.8,-36.4 -58,-38.2 -62.3,-39 -65,-41 -63.7,-42.7 -67.3,-46 -65.8,-47.8 -69,-51 -68.4,-52.6 -65.3,-54.8 -69,-55.4 -74,-52.5 -75.6,-47 -73,-41.8 -73.6,-37.2 -71.5,-32.5 -70.4,-25 -70.3,-18.3 -76.2,-13.9 -79.7,-7.3 -81.3,-4.7 -80,-3 -80.9,-1 -80,.8 -77.3,3.9",
+    "-73,78.3 -68,80.3 -60,82 -45,82.8 -30,83.5 -18,80.5 -20,76 -22,71.5 -26,68.7 -38,65.7 -43,60 -48,61 -51.5,64 -53.7,67.5 -51,70 -55,72.5 -59,75.6 -68,76",
+    "-80,73.7 -88,73.5 -85,70 -78,70 -73,68 -73,65 -67,62.7 -65,65.5 -62,67 -68,70.3 -75,72.5", "-90,76.5 -80,76 -76,79 -62,82.5 -75,83 -90,81.5 -95,80", "-117,69.3 -106,69 -102,71 -106,73 -117,73.2", "-125,72 -120,71.5 -117,75 -124,74.3",
+    "-5.5,50.1 1,51 1.7,52.7 -.2,54 -2,56 -2,57.6 -4,58.6 -6,57 -5,55 -3,54 -4.6,52.8 -5,51.8 -3,51.3", "-10,51.7 -6.3,52.2 -5.8,54.6 -8,55.2 -10,54", "-24,65.5 -22,64 -18.7,63.4 -13.7,65 -16,66.4 -22,66.3", "8.2,39 9.7,39.2 9.5,42.9 8.6,42", "12.5,37.8 15.1,36.7 15.5,38.2 13,38.1", "23.6,35.4 26.2,35.2 24.7,34.9", "32.4,34.8 34.4,35.6 33.5,34.7",
+    "49.3,-12 50.5,-15.6 49.7,-16 47.2,-24.9 45.3,-25.5 43.5,-22.5 44.4,-19.8 44.3,-16.3 47,-15.3", "79.8,9.7 81.8,7.5 80.6,6 79.8,7.2",
+    "130,31.3 131.8,33.4 135.6,33.5 139,34.7 140.8,35.8 142,39.5 141.3,41.4 139.8,39.8 137,37 133,35.5 131,34.4", "140,41.7 143.2,42 145.6,43.4 141.8,45.4", "142,46.5 143.5,49.5 142.7,54.2 142,52",
+    "95.3,5.6 98.3,4 103.8,-1.2 106,-3.2 105.7,-5.8 102.3,-4 98.7,1.7", "105.2,-6.7 108.5,-6.6 112.7,-7 114.4,-8.6 109,-7.7", "109,1.5 111.5,2.6 115,5 117,7 119,5 117.7,1 116,-3.8 111.5,-3.3 110,-1.3", "119,-.5 120.2,1 125,1.5 121,.4 123.3,-1 121.5,-2 122.8,-4.5 121,-2.8 120.4,-5.5 119.5,-3.4", "131,-1 134,-.8 135,-3.3 138,-1.7 144.5,-3.9 147.8,-6 150.7,-10.5 147,-9.4 143,-9.1 138,-8.3 138,-5.7 133,-4 132,-2.8",
+    "120.3,16 120.6,18.5 122.2,18.4 121.6,16 124,13 120.8,13.8", "122,7 125.5,9.7 126.4,7.5 125.4,5.7", "120.2,23 121.6,25.2 121,22", "108.7,19.3 110.9,20 109.6,18.3",
+    "113.5,-22 114,-26.5 115,-34.2 118,-35 124,-33 129,-31.6 131.3,-31.5 135.8,-34.9 138,-33 138.3,-35.6 140.6,-38 146.3,-39 150,-37.4 151.3,-33.5 153.5,-28.5 152.8,-25 149,-20.5 146,-18.8 145.3,-15 143.5,-14.2 142.5,-10.8 141.5,-13.5 140.8,-17.4 139,-17.3 135.5,-15 136.8,-12.2 132.6,-11.5 129.5,-14.9 126,-14 122.3,-18 117,-20.6", "144.7,-40.8 148.3,-41 147.5,-43.5 146,-43.5", "172.7,-34.5 175.8,-36.7 178.4,-37.7 175.2,-41.6 173.8,-39.2 174.8,-37", "172.7,-40.6 174.2,-41.8 170.7,-45.9 168.4,-46.6 166.6,-45.8",
+    "-84.8,22 -80,23 -74.3,20.2 -77.5,19.9 -82,22.3", "-74.3,18.4 -72.8,19.9 -68.5,18.6 -71.5,17.7", "-180,-84 -180,-78 -150,-77 -130,-74 -100,-72.5 -75,-72 -62,-65 -57,-63.4 -61,-70 -62,-75 -35,-78 -15,-72 10,-70 40,-69 55,-66 80,-68 100,-66 130,-66.3 150,-68.5 170,-72 165,-78 180,-78 180,-84 180,-90 -180,-90"];
+  const CI = "-7.5,4.35 -7.4,5.5 -8.6,6.5 -8.3,7.6 -8.2,8.5 -7.9,8.8 -8.1,9.5 -8,10.2 -7,10.2 -6.2,10.6 -5.5,10.4 -4.7,9.8 -3.6,9.9 -2.8,9.6 -2.5,8.2 -3.2,6.8 -3.1,5.1 -4,5.25 -5,5.1 -6,4.7", EAUX = ["47,45 51,47 53,45.3 50.5,44.4 53,42 53.5,37 50,37.4 49.5,40.3 47.5,43", "31.8,-.5 34,0 33.5,-2.5 32,-2.5", "-92,46.8 -88,48.8 -84.5,46.6 -88,46.7", "-87.8,42 -86,46 -86.3,42", "-84,45.8 -80,45 -82.3,43"];
+  const carte = (() => { const c = document.createElement("canvas"), L = c.width = 4096, H = c.height = 2048, x = c.getContext("2d"); x.fillStyle = "#000"; x.fillRect(0, 0, L, H); x.lineJoin = "round";
+    const trace = (s, coul, bord) => { x.beginPath(); s.split(" ").forEach((p, i) => { const [a, b] = p.split(","); x[i ? "lineTo" : "moveTo"]((+a + 180) / 360 * L, (90 - b) / 180 * H); }); x.closePath(); x.fillStyle = x.strokeStyle = coul; x.fill(); if (bord) { x.lineWidth = bord; x.stroke(); } };
+    x.filter = "blur(2px)"; TERRES.forEach(s => trace(s, "#f00")); EAUX.forEach(s => trace(s, "#000")); trace(CI, "#ff0");
+    const t = new T.CanvasTexture(c); t.anisotropy = 8; t.wrapS = T.RepeatWrapping; return t; })();
+  const sur = (lon, lat, r) => { const a = lon * PI / 180, b = lat * PI / 180; return V(Math.cos(a) * Math.cos(b) * r, Math.sin(b) * r, -Math.sin(a) * Math.cos(b) * r); };
+  const RAYON = 1.3, air = { t: { value: 0 }, o: { value: 1 }, carte: { value: carte }, sol: { value: V(-.5, .62, .75).normalize() } };
+  const globe = new T.Group(), boule = new T.Mesh(new T.SphereGeometry(RAYON, 128, 96), new T.ShaderMaterial({ uniforms: air, vertexShader: "varying vec3 q,m,e;varying vec2 u;void main(){u=uv;q=normalize(position);vec4 w=modelMatrix*vec4(position,1.);m=normalize(mat3(modelMatrix)*normal);e=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}",
+    fragmentShader: `varying vec3 q,m,e;varying vec2 u;uniform float t;uniform vec3 sol;uniform sampler2D carte;${BRUIT}
+    void main(){float lat=asin(clamp(q.y,-1.,1.))*57.2958,lon=(u.x-.5)*360.;
+      vec2 trem=vec2(n(q*26.)*.6+n(q*61.)*.4-.5,n(q*26.+7.)*.6+n(q*61.+7.)*.4-.5)*vec2(.0036,.0072);vec3 k=texture2D(carte,u+trem).rgb;float terre=smoothstep(.42,.58,k.r),pays=smoothstep(.4,.6,texture2D(carte,u).g)*terre,cote=smoothstep(.0,.5,k.r);
+      float g=fbm(q*7.),f=fbm(q*26.+g*2.),al=abs(lat)+(g-.5)*16.;
+      float afro=smoothstep(-22.,-12.,lon)*smoothstep(78.,58.,lon),aus=step(lat,-10.)*smoothstep(110.,120.,lon),asie=smoothstep(55.,75.,lon)*smoothstep(118.,100.,lon)*smoothstep(34.,40.,al)*smoothstep(50.,45.,al);
+      float desert=max(smoothstep(12.,18.,al)*smoothstep(37.,30.,al)*max(max(afro*step(0.,lat),aus),afro*smoothstep(26.,12.,lon)*step(lat,0.)*.9),asie*.8);
+      desert=max(desert,smoothstep(24.,30.,al)*smoothstep(42.,36.,al)*smoothstep(-122.,-116.,lon)*smoothstep(-98.,-106.,lon)*.8);
+      vec3 vert=mix(vec3(.07,.25,.09),vec3(.24,.38,.13),smoothstep(5.,20.,al));vert=mix(vert,vec3(.13,.27,.13),smoothstep(44.,58.,al));
+      vec3 sols=mix(vert,vec3(.80,.62,.38),desert)*(.62+f*.8);sols=mix(sols,vec3(.88,.93,.97),max(smoothstep(66.,76.,al),smoothstep(59.,64.,lat)*smoothstep(-60.,-54.,lon)*smoothstep(-15.,-22.,lon)));
+      sols=mix(sols,vec3(1.,.44,.09)*(.86+f*.3),pays);
+      vec3 mer=mix(vec3(.012,.07,.2),vec3(.03,.2,.38),cote*.9+(g-.4)*.35);
+      vec3 l=normalize(sol),v=normalize(e),n0=normalize(m);float jour=dot(n0,l),d=smoothstep(-.25,.9,jour);
+      vec3 c=mix(mer,sols,terre)*(.16+d*1.2);c+=(1.-terre)*pow(max(dot(n0,normalize(l+v)),0.),60.)*vec3(.55,.62,.66)*.55;
+      float nu=smoothstep(.56,.8,fbm(q*vec3(4.,7.,4.)+n(q*5.+t*.01)*1.2+vec3(t*.008,0.,3.)))*(1.-exp(-pow(distance(vec2(lon,lat),vec2(-5.5,7.5))/16.,2.)));c=mix(c,vec3(.95,.97,1.)*(.14+d),nu*.62);
+      float r=1.-max(dot(n0,v),0.);c+=vec3(.25,.55,1.)*pow(r,2.6)*(.25+d*.95);gl_FragColor=vec4(c,1.);}` }));
+  const couronne = new T.Mesh(new T.PlaneGeometry(6, 6), new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: air, vertexShader: "varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+    fragmentShader: `varying vec2 u;uniform float o;void main(){float r=length(u)*3.,d=max(r-1.26,0.),c=.62+.38*dot(normalize(u+.0001),normalize(vec2(-.6,.8)));gl_FragColor=vec4(vec3(.2,.5,1.)*(exp(-d*9.)*.75+exp(-d*2.6)*.24)*c*smoothstep(3.,2.,r)*o,1.);}` }));
+  globe.add(boule, couronne); scene.add(globe);
 
   /* ---------- Lumière de studio ---------- */
   { const s = new T.Scene(), g = new T.BoxGeometry(1, 1, 1), p = (x, y, z, a, b, c, i, t = [1, 1, 1]) => { const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: new T.Color(...t.map(v => v * i)) })); m.position.set(x, y, z); m.scale.set(a, b, c); s.add(m); };
@@ -54,7 +84,7 @@ window.espace = ({ $, calme, actif }) => {
   const key = new T.DirectionalLight(0xfff8f0, 1.35); key.position.set(-6, 9, 11); key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
   Object.assign(key.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 36 }); key.shadow.radius = 3; key.shadow.bias = -.0005; key.shadow.normalBias = .015;
   const contre = new T.DirectionalLight(0x7fa6ff, .9); contre.position.set(8, 3, -9);
-  const lueur = new T.PointLight(C("#ff9a50"), 1.7, 17, 1.3); scene.add(key, contre, lueur);
+  const CHAUD = C("#ff9a50"), FROID = C("#7fb2ff"), lueur = new T.PointLight(CHAUD, 1.7, 17, 1.3); scene.add(key, contre, lueur);
 
   /* ---------- Matières ---------- */
   const tex = (w, h, f, rep) => { const c = document.createElement("canvas"); c.width = w; c.height = h; f(c.getContext("2d"), w, h); const t = new T.CanvasTexture(c); t.anisotropy = 8; if (rep) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(...rep); } else t.encoding = T.sRGBEncoding; return t; };
@@ -190,6 +220,11 @@ window.espace = ({ $, calme, actif }) => {
     liens.forEach(l => l.style.setProperty("--t", Math.round(Math.min(180, Math.max(84, 2 * ech * H / (2 * dist * t)))) + "px"));
   }
 
+  /* ---------- Repère : Côte d'Ivoire ---------- */
+  const ABJ = sur(-5.5, 7.5, RAYON), repere = (() => { const f = new T.Shape(), r = .2, h = .47, a = Math.asin(r / h), trou = new T.Path(); f.moveTo(0, 0); f.lineTo(Math.cos(a) * r, h - Math.sin(a) * r); f.absarc(0, h, r, -a, PI + a, false); f.closePath(); trou.absarc(0, h, .082, 0, PI * 2, true); f.holes.push(trou);
+    const g = new T.ExtrudeGeometry(f, { depth: .05, bevelEnabled: true, bevelSize: .014, bevelThickness: .02, bevelOffset: -.014, bevelSegments: 5, curveSegments: 48 }), p = mesh(g, new T.ShaderMaterial({ vertexShader: "varying vec3 m;void main(){m=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}", fragmentShader: "varying vec3 m;void main(){float d=dot(normalize(m),normalize(vec3(-.5,.7,.6)));gl_FragColor=vec4(vec3(1.,.33,.06)*(.62+.62*max(d,0.))+vec3(.5)*pow(max(d,0.),24.),1.);}" })), blanc = mesh(new T.CircleGeometry(.09, 40), new T.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), 0, h, .012); p.castShadow = blanc.castShadow = false; const o = G(p, blanc); o.scale.setScalar(1.3); return o; })();
+  const onde = new T.Mesh(new T.RingGeometry(.8, 1, 64), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false, toneMapped: false })); onde.position.copy(ABJ).multiplyScalar(1.006); onde.quaternion.setFromUnitVectors(V(0, 0, 1), ABJ.clone().normalize()); boule.add(onde); globe.add(repere);
+
   /* ---------- Mouvement ---------- */
   let angle = 0, elan = 0, survol = -1, tire = null, bouge = false, foc = actif() >= 0 ? 1 : 0, dernier = Math.max(actif(), 0), vire = 0, temps = 0, avant = 0, vu = true, pret = false, sx = 0, sy = 0, mx = 0, my = 0;
   const pos = V(0, 0, 0), vise = V(0, 0, 0), a = V(0, 0, 0), b = V(0, 0, 0), q = V(0, 0, 0);
@@ -210,18 +245,19 @@ window.espace = ({ $, calme, actif }) => {
       u.k += ((survol === i && !ouvert ? 1.18 : 1) - u.k) * Math.min(1, dt * 9 + (calme ? 1 : 0)); u.s += ((!ouvert || moi ? 1 : 0) - u.s) * v; g.scale.setScalar(Math.max(.0001, u.s * u.k * ech)); g.visible = u.s > .01;
       g.rotation.set((1 - foc) * -.12 + Math.sin(temps * .4 + i * 2) * .05, -.2 + Math.sin(temps * .5 + i) * .26 + (moi ? vire : 0), Math.sin(temps * .33 + i * 3) * .05);
     });
-    const l = 1 - foc; soleil.visible = foc < .985; soleil.scale.setScalar(Math.max(.0001, l * (portrait ? .95 : 1))); boule.rotation.y = temps * .05; chaud.t.value = temps; chaud.o.value = l * l;
+    const l = 1 - foc; globe.visible = foc < .985; globe.scale.setScalar(Math.max(.0001, l * (portrait ? 1 : 1.12))); boule.rotation.set(-elev + .03, -PI / 2 - (1 + Math.sin(temps * .32) * 15) * PI / 180, 0); boule.updateMatrix(); air.t.value = temps; air.o.value = l * l;
+    { const p = calme ? .5 : temps * .55 % 1; onde.scale.setScalar(.03 + p * .16); onde.material.opacity = (1 - p) * .9; repere.position.copy(ABJ).multiplyScalar(1.015).applyMatrix4(boule.matrix); repere.position.y += calme ? 0 : Math.abs(Math.sin(temps * 2.1)) * .035; }
     trait.opacity = .26 * l; anneaux.forEach(x => x.visible = foc < .98); roches.visible = foc < .9; roches.rotation.y = angle * .7;
     drone.position.set(Math.cos(temps * .6) * 1.35, 1.02 + Math.sin(temps * 1.3) * .07, .35 + Math.sin(temps * .6) * .65); drone.rotation.set(.06, Math.sin(temps * .5) * .6, Math.sin(temps * .6) * .1); if (!calme) helices.forEach(h => h.rotation.y += dt * 34);
 
     a.set(sx * 1.6 * l, Math.sin(elev) * dist, Math.cos(elev) * dist); const o = O[dernier].position; b.set(o.x, .02, o.z); const d = portrait ? Math.max(6.6, 4.1 / cam.aspect + 3.6) : 6.1;
     if (ouvert) { a.set(b.x, b.y + d * .2, b.z + d * .98); q.copy(b); } else q.set(0, portrait ? 0 : -.1, 0);
     if (!pret) { pos.copy(a); vise.copy(q); } else { pos.lerp(a, v); vise.lerp(q, v); }
-    lueur.position.set((b.x + 2.8) * foc, (b.y + 1) * foc, (b.z - 2) * foc); key.position.set(-6 + vise.x, 9, 11 + vise.z); key.target.position.set(vise.x, 0, vise.z); key.target.updateMatrixWorld();
+    lueur.color.copy(FROID).lerp(CHAUD, foc); lueur.position.set((b.x + 2.8) * foc, (b.y + 1) * foc, (b.z - 2) * foc); key.position.set(-6 + vise.x, 9, 11 + vise.z); key.target.position.set(vise.x, 0, vise.z); key.target.updateMatrixWorld();
     cam.position.copy(pos); cam.lookAt(vise);
     const ox = portrait ? 0 : -.07 - .16 * foc, oy = portrait ? -.1 + .3 * foc : .02 - .02 * foc; cam.setViewOffset(W, H, ox * W, oy * H, W, H); cam.updateMatrixWorld();
-    ciel.position.copy(pos); ciel.rotation.set(sy * .05, temps * .004 + sx * .06, 0); couronne.quaternion.copy(cam.quaternion);
-    if (!ouvert) liens.forEach((n, i) => { const g = O[i], t = parseFloat(n.style.getPropertyValue("--t")); q.copy(g ? g.position : soleil.position); if (!g) q.y -= .75; q.project(cam); n.style.transform = `translate(${(Math.min(W - larg[i], Math.max(larg[i], (q.x + 1) / 2 * W)) - t / 2).toFixed(1)}px,${((1 - q.y) / 2 * H - t * (g ? (W < 600 ? .3 : .36) : .5)).toFixed(1)}px)`; n.style.zIndex = Math.round((1 - q.z) * 1e4); });
+    ciel.position.copy(pos); ciel.rotation.set(sy * .05, temps * .004 + sx * .06, 0); couronne.quaternion.copy(cam.quaternion); repere.quaternion.copy(cam.quaternion);
+    if (!ouvert) liens.forEach((n, i) => { const g = O[i], t = parseFloat(n.style.getPropertyValue("--t")); q.copy(g ? g.position : globe.position); if (!g) q.y -= .75; q.project(cam); n.style.transform = `translate(${(Math.min(W - larg[i], Math.max(larg[i], (q.x + 1) / 2 * W)) - t / 2).toFixed(1)}px,${((1 - q.y) / 2 * H - t * (g ? (W < 600 ? .3 : .36) : .5)).toFixed(1)}px)`; n.style.zIndex = Math.round((1 - q.z) * 1e4); });
     if (pret && ms > 0 && brut < 250) { lent += brut; if (++nb === 40) { if (lent / nb > 24 && qualite > mini) { qualite = Math.max(mini, qualite - .25); cadrer(); } lent = nb = 0; } }
     rendu.render(scene, cam); if (!pret) document.body.classList.add("gl"); pret = true;
   }
